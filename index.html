@@ -1,0 +1,469 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>機体・操縦者 登録</title>
+<style>
+  :root{
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --bg:#f3f5f9;
+    --card:#ffffff;
+    --border:#dbe1ea;
+    --text:#1f2937;
+    --sub:#6b7280;
+    --green:#16a34a;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent;}
+  body{
+    margin:0;
+    font-family:"Hiragino Sans","Hiragino Kaku Gothic ProN",sans-serif;
+    background:var(--bg);
+    color:var(--text);
+    padding-bottom:60px;
+  }
+  header{
+    background:var(--blue);
+    color:#fff;
+    padding:18px 16px;
+    text-align:center;
+    position:sticky;
+    top:0;
+    z-index:10;
+    box-shadow:0 2px 6px rgba(0,0,0,0.15);
+  }
+  header h1{margin:0;font-size:19px;font-weight:700;}
+  header p{margin:4px 0 0;font-size:12px;opacity:0.9;}
+
+  .container{max-width:640px;margin:0 auto;padding:14px;}
+
+  .card{
+    background:var(--card);
+    border-radius:14px;
+    padding:16px;
+    margin-bottom:16px;
+    box-shadow:0 1px 4px rgba(0,0,0,0.06);
+    border:1px solid var(--border);
+  }
+  .card h2{
+    font-size:15px;
+    margin:0 0 12px;
+    color:var(--blue-dark);
+    border-left:4px solid var(--blue);
+    padding-left:8px;
+  }
+  label{
+    display:block;
+    font-size:13px;
+    color:var(--sub);
+    margin:10px 0 4px;
+  }
+  input[type=text], select{
+    width:100%;
+    padding:11px 10px;
+    font-size:16px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#fafbfc;
+    color:var(--text);
+  }
+  .split{display:flex;gap:8px;}
+  .split > div{flex:1;}
+
+  .btn-row{display:flex;gap:8px;margin-top:16px;}
+  button{
+    font-size:15px;
+    border:none;
+    border-radius:10px;
+    padding:12px 14px;
+    font-weight:700;
+    cursor:pointer;
+  }
+  .btn-main{background:var(--blue);color:#fff;flex:1;}
+  .btn-main:active{background:var(--blue-dark);}
+  .btn-clear{background:#e5e7eb;color:#374151;}
+  .btn-small{
+    font-size:12px;
+    padding:8px 10px;
+    border-radius:8px;
+    font-weight:600;
+    background:#eef2ff;
+    color:var(--blue-dark);
+  }
+  .btn-danger{background:#fee2e2;color:#b91c1c;}
+  .btn-green{background:#dcfce7;color:var(--green);}
+
+  .list-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    margin-bottom:10px;
+  }
+  .list-header h2{margin:0;}
+  .item{
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:12px;
+    margin-bottom:10px;
+    background:#fafbfc;
+  }
+  .item-title{font-size:15px;font-weight:700;margin-bottom:4px;}
+  .item-sub{font-size:12px;color:var(--sub);margin-bottom:8px;line-height:1.6;}
+  .item-btns{display:flex;flex-wrap:wrap;gap:6px;}
+
+  .empty{
+    text-align:center;
+    color:var(--sub);
+    font-size:13px;
+    padding:20px 0;
+  }
+
+  .toast{
+    position:fixed;
+    bottom:24px;
+    left:50%;
+    transform:translateX(-50%);
+    background:rgba(31,41,55,0.92);
+    color:#fff;
+    padding:10px 20px;
+    border-radius:20px;
+    font-size:13px;
+    opacity:0;
+    pointer-events:none;
+    transition:opacity 0.25s;
+    z-index:100;
+  }
+  .toast.show{opacity:1;}
+
+  details{margin-top:10px;}
+  summary{
+    font-size:13px;
+    color:var(--blue-dark);
+    cursor:pointer;
+    font-weight:600;
+  }
+  .setup ol{font-size:13px;line-height:1.8;padding-left:20px;color:var(--text);}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>機体・操縦者 登録</h1>
+  <p>無人航空機 飛行日誌 基礎データ</p>
+</header>
+
+<div class="container">
+
+  <div class="card">
+    <h2>新規登録・編集</h2>
+
+    <label>機体名称</label>
+    <input type="text" id="f_name" placeholder="例：Mavic 3M">
+
+    <label>無人航空機の登録記号</label>
+    <input type="text" id="f_regno" placeholder="例：JU00012345">
+
+    <label>種類</label>
+    <select id="f_type">
+      <option value="">選択してください</option>
+      <option>回転翼（マルチローター）</option>
+      <option>回転翼（シングルローター）</option>
+      <option>固定翼</option>
+      <option>VTOL（垂直離着陸機）</option>
+      <option>その他</option>
+    </select>
+
+    <label>無人航空機の設計製造者</label>
+    <input type="text" id="f_maker" placeholder="例：DJI">
+
+    <label>製造番号</label>
+    <input type="text" id="f_serial" placeholder="例：1ABC12345">
+
+    <label>型式認証の区分及び型式認証書番号</label>
+    <div class="split">
+      <div>
+        <select id="f_typecert_class">
+          <option value="受けていない">受けていない</option>
+          <option value="第一種">第一種</option>
+          <option value="第二種">第二種</option>
+        </select>
+      </div>
+      <div>
+        <input type="text" id="f_typecert_no" placeholder="認証書番号">
+      </div>
+    </div>
+
+    <label>機体認証の区分及び機体認証番号</label>
+    <div class="split">
+      <div>
+        <select id="f_bodycert_class">
+          <option value="受けていない">受けていない</option>
+          <option value="第一種">第一種</option>
+          <option value="第二種">第二種</option>
+        </select>
+      </div>
+      <div>
+        <input type="text" id="f_bodycert_no" placeholder="認証番号">
+      </div>
+    </div>
+
+    <label>操縦者の氏名</label>
+    <input type="text" id="f_pilot" placeholder="例：野副 太郎">
+
+    <label>無人航空機操縦者技能証明番号</label>
+    <input type="text" id="f_pilotcert" placeholder="例：12345678">
+
+    <div class="btn-row">
+      <button class="btn-main" onclick="saveItem()">保存する</button>
+      <button class="btn-clear" onclick="clearForm()">クリア</button>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="list-header">
+      <h2 style="border:none;padding:0;">登録済み一覧（<span id="countNum">0</span>件）</h2>
+      <button class="btn-small btn-green" onclick="copyAllTSV()">全件TSVコピー</button>
+    </div>
+    <div id="list"></div>
+  </div>
+
+  <div class="card setup">
+    <details>
+      <summary>📱 GitHub Pages 公開手順</summary>
+      <ol>
+        <li>このファイルを <b>index.html</b> という名前で保存</li>
+        <li>GitHub Desktop で対象リポジトリに Commit → Push</li>
+        <li>GitHubのリポジトリ設定 → Pages → Branch を選んで Save</li>
+        <li>数分後、<code>https://nozuredfly.github.io/リポジトリ名/</code> で公開されます</li>
+      </ol>
+    </details>
+    <details>
+      <summary>🏠 スマホでホーム画面に追加する方法</summary>
+      <ol>
+        <li>Safariで公開したURLを開く</li>
+        <li>下部（または上部）の共有ボタン（□↑）をタップ</li>
+        <li>「ホーム画面に追加」を選んでタップ</li>
+        <li>アプリのように起動できるようになります</li>
+      </ol>
+    </details>
+  </div>
+
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const STORAGE_KEY = 'uav_master_list_v1';
+let editingId = null;
+
+function loadList(){
+  try{
+    return JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+  }catch(e){ return []; }
+}
+function saveList(list){
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(list));
+}
+
+function getFormData(){
+  return {
+    name: document.getElementById('f_name').value.trim(),
+    regno: document.getElementById('f_regno').value.trim(),
+    type: document.getElementById('f_type').value,
+    maker: document.getElementById('f_maker').value.trim(),
+    serial: document.getElementById('f_serial').value.trim(),
+    typecert_class: document.getElementById('f_typecert_class').value,
+    typecert_no: document.getElementById('f_typecert_no').value.trim(),
+    bodycert_class: document.getElementById('f_bodycert_class').value,
+    bodycert_no: document.getElementById('f_bodycert_no').value.trim(),
+    pilot: document.getElementById('f_pilot').value.trim(),
+    pilotcert: document.getElementById('f_pilotcert').value.trim()
+  };
+}
+
+function setFormData(d){
+  document.getElementById('f_name').value = d.name || '';
+  document.getElementById('f_regno').value = d.regno || '';
+  document.getElementById('f_type').value = d.type || '';
+  document.getElementById('f_maker').value = d.maker || '';
+  document.getElementById('f_serial').value = d.serial || '';
+  document.getElementById('f_typecert_class').value = d.typecert_class || '受けていない';
+  document.getElementById('f_typecert_no').value = d.typecert_no || '';
+  document.getElementById('f_bodycert_class').value = d.bodycert_class || '受けていない';
+  document.getElementById('f_bodycert_no').value = d.bodycert_no || '';
+  document.getElementById('f_pilot').value = d.pilot || '';
+  document.getElementById('f_pilotcert').value = d.pilotcert || '';
+}
+
+function clearForm(){
+  setFormData({});
+  editingId = null;
+}
+
+function saveItem(){
+  const data = getFormData();
+  if(!data.name && !data.regno){
+    showToast('機体名称または登録記号を入力してください');
+    return;
+  }
+  const list = loadList();
+  if(editingId){
+    const idx = list.findIndex(x => x.id === editingId);
+    if(idx > -1){
+      list[idx] = Object.assign({id: editingId}, data);
+    }
+  } else {
+    data.id = 'id_' + Date.now();
+    list.push(data);
+  }
+  saveList(list);
+  clearForm();
+  renderList();
+  showToast('保存しました');
+}
+
+function editItem(id){
+  const list = loadList();
+  const item = list.find(x => x.id === id);
+  if(!item) return;
+  setFormData(item);
+  editingId = id;
+  window.scrollTo({top:0, behavior:'smooth'});
+  showToast('編集モードにしました');
+}
+
+function duplicateItem(id){
+  const list = loadList();
+  const item = list.find(x => x.id === id);
+  if(!item) return;
+  const copy = Object.assign({}, item);
+  copy.id = 'id_' + Date.now();
+  list.push(copy);
+  saveList(list);
+  renderList();
+  showToast('複製しました');
+}
+
+function deleteItem(id){
+  if(!confirm('この機体データを削除しますか？')) return;
+  let list = loadList();
+  list = list.filter(x => x.id !== id);
+  saveList(list);
+  renderList();
+  showToast('削除しました');
+}
+
+function buildLineText(d){
+  return [
+    '【無人航空機 機体情報】',
+    '機体名称：' + (d.name || '-'),
+    '登録記号：' + (d.regno || '-'),
+    '種類：' + (d.type || '-'),
+    '設計製造者：' + (d.maker || '-'),
+    '製造番号：' + (d.serial || '-'),
+    '型式認証：' + (d.typecert_class || '-') + '（' + (d.typecert_no || '-') + '）',
+    '機体認証：' + (d.bodycert_class || '-') + '（' + (d.bodycert_no || '-') + '）',
+    '操縦者氏名：' + (d.pilot || '-'),
+    '技能証明番号：' + (d.pilotcert || '-')
+  ].join('\n');
+}
+
+const TSV_HEADER = ['機体名称','登録記号','種類','設計製造者','製造番号','型式認証区分','型式認証書番号','機体認証区分','機体認証番号','操縦者氏名','技能証明番号'];
+
+function buildTsvRow(d){
+  return [d.name, d.regno, d.type, d.maker, d.serial, d.typecert_class, d.typecert_no, d.bodycert_class, d.bodycert_no, d.pilot, d.pilotcert]
+    .map(v => (v || '').replace(/\t/g,' ').replace(/\n/g,' '))
+    .join('\t');
+}
+
+function copyToClipboard(text){
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(text).then(()=>showToast('コピーしました')).catch(()=>fallbackCopy(text));
+  } else {
+    fallbackCopy(text);
+  }
+}
+function fallbackCopy(text){
+  const ta = document.createElement('textarea');
+  ta.value = text;
+  ta.style.position = 'fixed';
+  ta.style.left = '-9999px';
+  document.body.appendChild(ta);
+  ta.focus();
+  ta.select();
+  try{
+    document.execCommand('copy');
+    showToast('コピーしました');
+  }catch(e){
+    showToast('コピーに失敗しました');
+  }
+  document.body.removeChild(ta);
+}
+
+function copyLine(id){
+  const list = loadList();
+  const item = list.find(x => x.id === id);
+  if(!item) return;
+  copyToClipboard(buildLineText(item));
+}
+function copyTsv(id){
+  const list = loadList();
+  const item = list.find(x => x.id === id);
+  if(!item) return;
+  copyToClipboard(TSV_HEADER.join('\t') + '\n' + buildTsvRow(item));
+}
+function copyAllTSV(){
+  const list = loadList();
+  if(list.length === 0){
+    showToast('登録データがありません');
+    return;
+  }
+  const rows = [TSV_HEADER.join('\t')];
+  list.forEach(d => rows.push(buildTsvRow(d)));
+  copyToClipboard(rows.join('\n'));
+}
+
+function showToast(msg){
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.classList.add('show');
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(()=>t.classList.remove('show'), 1800);
+}
+
+function renderList(){
+  const list = loadList();
+  document.getElementById('countNum').textContent = list.length;
+  const container = document.getElementById('list');
+  if(list.length === 0){
+    container.innerHTML = '<div class="empty">まだ登録がありません</div>';
+    return;
+  }
+  container.innerHTML = list.map(d => `
+    <div class="item">
+      <div class="item-title">${escapeHtml(d.name || '（名称未設定）')}</div>
+      <div class="item-sub">
+        登録記号：${escapeHtml(d.regno || '-')}　/　種類：${escapeHtml(d.type || '-')}<br>
+        操縦者：${escapeHtml(d.pilot || '-')}
+      </div>
+      <div class="item-btns">
+        <button class="btn-small" onclick="copyLine('${d.id}')">LINE用コピー</button>
+        <button class="btn-small btn-green" onclick="copyTsv('${d.id}')">TSVコピー</button>
+        <button class="btn-small" onclick="editItem('${d.id}')">編集</button>
+        <button class="btn-small" onclick="duplicateItem('${d.id}')">複製</button>
+        <button class="btn-small btn-danger" onclick="deleteItem('${d.id}')">削除</button>
+      </div>
+    </div>
+  `).join('');
+}
+
+function escapeHtml(s){
+  return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+}
+
+renderList();
+</script>
+
+</body>
+</html>
